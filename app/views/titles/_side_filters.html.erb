@@ -1,0 +1,14 @@
+<%# Optional filters, on the left of the list. Collapsed on small screens, where they would push the list down. %>
+<details class="filters-side" open>
+  <summary>Filters</summary>
+  <% if local_assigns[:show_years] %>
+    <fieldset class="filter-group">
+      <legend>Time</legend>
+      <%= render "year_filters", required: false %>
+    </fieldset>
+  <% end %>
+  <%= render "rating_filters" %>
+  <%= render "show_filters", show_documentaries: local_assigns[:show_documentaries] %>
+  <%= render "language_filters" %>
+  <button type="submit">Search</button>
+</details>

@@ -3,7 +3,7 @@ class ImportOrchestratorJob
   sidekiq_options queue: :default
 
   # Workflow (runs daily at 3 AM):
-  # Phase 1: title_basics + title_principals + plex_library + personal_data (parallel)
+  # Phase 1: title_basics + title_principals + plex_library (parallel)
   # Phase 2: title_ratings (depends on title_basics)
   # Phase 3: tmdb_consolidation (depends on title_basics)
   #
@@ -14,14 +14,13 @@ class ImportOrchestratorJob
     Rails.logger.info "Starting import orchestration..."
 
     phase1_batch = Sidekiq::Batch.new
-    phase1_batch.description = "Phase 1: Import title_basics, title_principals, plex_library, and personal_data"
+    phase1_batch.description = "Phase 1: Import title_basics, title_principals, and plex_library"
     phase1_batch.on(:success, "ImportOrchestratorJob::Callbacks#phase1_complete")
 
     phase1_batch.jobs do
       Imdb::TitleBasicsImportJob.perform_async
       Imdb::TitlePrincipalsImportJob.perform_async
       Plex::LibraryImportJob.perform_async
-      Imdb::PersonalDataImportJob.perform_async
     end
 
     Rails.logger.info "Phase 1 batch started: #{phase1_batch.bid}"

@@ -93,6 +93,9 @@ services:
       - .env.production
     environment:
       RAILS_ENV: production
+      BACKUP_DIR: /backups
+    volumes:
+      - ./backups:/backups
     restart: unless-stopped
 ```
 
@@ -173,6 +176,32 @@ docker-compose -f docker-compose.prod.yml down
 docker-compose -f docker-compose.prod.yml pull
 docker-compose -f docker-compose.prod.yml up -d
 ```
+
+## My Ratings, Favourites and Blacklist
+
+Ratings are stored in ThePrompter itself. Rate titles from any list, or from the **My Ratings** page, where you can also load an IMDb ratings export and download all your ratings as CSV. Favourite actors, directors, writers and composers are managed on the **My Favourites** page, which looks people up on TMDB.
+
+Hide titles you never want to see again with the **Hide** button of any title list, and manage them on the **My Blacklist** page.
+
+`PersonalDataBackupJob` saves your ratings, favourites and blacklist every night to `BACKUP_DIR`, keeping the last 60 files of each. Any of these files can be loaded back from the My Ratings, My Favourites and My Blacklist pages. In production, mount that directory as a volume (see above), or the backups disappear with the container.
+
+## MCP Server
+
+The web app exposes its data to AI assistants at `/mcp` ([Model Context Protocol](https://modelcontextprotocol.io), Streamable HTTP). To connect Claude Code, replacing the host with the machine running the app:
+
+```bash
+claude mcp add --transport http theprompter http://localhost:3000/mcp
+```
+
+| Tool | Purpose |
+|------|---------|
+| `search_titles` | Search by rating, year, genre, runtime, language, awards, person, Plex status... |
+| `find_title` | Find a title by its original name |
+| `get_title` | All details about one title |
+| `get_taste_profile` | What you like, based on your ratings and favorite people |
+| `data_status` | How recent and complete the data is |
+
+All tools are read-only, and their queries run in read-only database transactions. There is no authentication: anyone on your network can query your ratings and Plex library. Don't expose the app to the internet as is.
 
 ## Useful Commands
 

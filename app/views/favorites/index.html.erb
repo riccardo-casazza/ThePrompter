@@ -1,0 +1,99 @@
+<% content_for :title, "My Favourites" %>
+<h1>My Favourites</h1>
+<div class="list-page">
+  <%= form_with url: favorites_path, method: :get, local: true do %>
+    <div class="filters-top">
+      <div class="filter-group">
+        <%= label_tag :new_role, "Add a favourite *" %>
+        <%= select_tag :new_role, role_options(@new_role) %>
+      </div>
+      <div class="filter-group">
+        <%= label_tag :q, "Name *" %>
+        <%= text_field_tag :q, @query, placeholder: "Name or IMDb link", size: 35, minlength: 2, required: true %>
+      </div>
+      <button type="submit">Find</button>
+    </div>
+  <% end %>
+
+  <%= form_with url: favorites_path, method: :get, local: true do %>
+    <details class="filters-side" open>
+      <summary>Filters</summary>
+      <fieldset class="filter-group">
+        <legend>Show</legend>
+        <div>
+          <%= label_tag :role, "Role" %>
+          <%= select_tag :role, role_options(@role), include_blank: "All" %>
+        </div>
+        <div>
+          <%= label_tag :name, "Name" %>
+          <%= text_field_tag :name, @name %>
+        </div>
+      </fieldset>
+      <button type="submit">Filter</button>
+    </details>
+  <% end %>
+
+  <div class="list-results">
+    <% if @search_error %>
+      <div class="error"><%= @search_error %></div>
+    <% elsif @people&.empty? %>
+      <div class="info">Nobody found for "<%= @query %>".</div>
+    <% elsif @people %>
+      <h2>People found</h2>
+      <table>
+        <thead><tr><th>Name</th><th>Works in</th><th>Known for</th><th></th></tr></thead>
+        <tbody>
+          <% @people.each do |person| %>
+            <tr>
+              <td><%= link_to person.name, "https://www.themoviedb.org/person/#{person.tmdb_id}", target: "_blank" %></td>
+              <td><%= person.department %></td>
+              <td><%= person.known_for.join(", ") %></td>
+              <td><%= button_to "Add as #{@new_role}", favorites_path, params: { tmdb_id: person.tmdb_id, role: @new_role } %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <h2>Current favourites</h2>
+    <% end %>
+
+    <p class="results-count">
+      <%= @favorites.size %> of <%= @total %> favourites ·
+      <%= link_to "Download all (CSV)", favorites_path(format: :csv) %> ·
+      <%= link_to "Import a CSV", "#import" %>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th><%= list_sort_link("Name", "name", default: "name", filters: [:role, :name]) %></th>
+          <th><%= list_sort_link("Role", "role", default: "name", filters: [:role, :name]) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @favorites.each do |favorite| %>
+          <tr>
+            <td><%= link_to favorite.primary_name, favorite.imdb_url, target: "_blank" %></td>
+            <td><%= role_label(favorite.category) %></td>
+            <td><%= button_to "Remove", favorite_path(favorite.nconst, role: favorite.category), method: :delete, class: "secondary", "aria-label": "Remove #{favorite.primary_name}" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <h2 id="import">Import</h2>
+    <div class="filters">
+      <%= form_with url: import_favorites_path, multipart: true, local: true do %>
+        <div class="filter-group">
+          <%= label_tag :file, "IMDb list export or favourites backup (CSV)" %>
+          <%= file_field_tag :file, accept: ".csv,text/csv", required: true %>
+        </div>
+        <div class="filter-group">
+          <%= label_tag :import_role, "Add them as" %>
+          <%= select_tag :role, role_options("actor"), id: "import_role" %>
+        </div>
+        <button type="submit">Import</button>
+      <% end %>
+    </div>
+    <p class="results-count">Importing only adds people, and never removes any. Backups already contain each person's role, so "Add them as" is ignored for them.</p>
+  </div>
+</div>

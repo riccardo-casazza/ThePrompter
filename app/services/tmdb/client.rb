@@ -33,6 +33,15 @@ module Tmdb
       get("/tv/#{tmdb_id}")
     end
 
+    def search_people(name)
+      get("/search/person", query: name)
+    end
+
+    # Includes the IMDb name ID
+    def person_details(tmdb_id)
+      get("/person/#{tmdb_id}")
+    end
+
     private
 
     attr_reader :api_key

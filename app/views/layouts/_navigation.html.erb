@@ -1,0 +1,9 @@
+<header class="site-header">
+  <nav aria-label="Main">
+    <%= link_to root_path, class: "brand" do %><span aria-hidden="true">▶</span> ThePrompter<% end %>
+    <% { "Titles" => titles_path, "Awards" => awards_path, "Ratings" => ratings_path, "Favourites" => favorites_path,
+         "Blacklist" => blacklisted_titles_path }.each do |label, path| %>
+      <%= link_to label, path, "aria-current": ("page" if request.path == path) %>
+    <% end %>
+  </nav>
+</header>

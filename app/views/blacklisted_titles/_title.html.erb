@@ -1,0 +1,7 @@
+<tr>
+  <td><%= link_to title.original_title || title.tconst, title.imdb_url, target: "_blank" %></td>
+  <td><%= title.title_type&.titleize %></td>
+  <td><%= title.start_year %></td>
+  <td><%= imdb_score(title) %></td>
+  <td><%= hide_button(title.tconst, hidden: hidden) %></td>
+</tr>

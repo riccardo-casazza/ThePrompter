@@ -1,0 +1,83 @@
+<% sort = ->(label, column) { list_sort_link(label, column, default: "title", filters: [:type, :name]) } %>
+<% content_for :title, "My Blacklist" %>
+<h1>My Blacklist</h1>
+<div class="list-page">
+  <%= form_with url: blacklisted_titles_path, method: :get, local: true do %>
+    <div class="filters-top">
+      <div class="filter-group">
+        <%= label_tag :q, "Hide a title *" %>
+        <%= text_field_tag :q, @query, placeholder: "Original title or IMDb link", size: 40, minlength: 2, required: true %>
+      </div>
+      <button type="submit">Find</button>
+    </div>
+  <% end %>
+
+  <%= form_with url: blacklisted_titles_path, method: :get, local: true do %>
+    <details class="filters-side" open>
+      <summary>Filters</summary>
+      <fieldset class="filter-group">
+        <legend>Show</legend>
+        <div>
+          <%= label_tag :type, "Type" %>
+          <%= select_tag :type, options_for_select(@types.map { |type| [type.titleize, type] }, @type), include_blank: "All" %>
+        </div>
+        <div>
+          <%= label_tag :name, "Title" %>
+          <%= text_field_tag :name, @name %>
+        </div>
+      </fieldset>
+      <button type="submit">Filter</button>
+    </details>
+  <% end %>
+
+  <div class="list-results">
+    <% if @results&.empty? %>
+      <div class="info">Nothing found. Titles are stored under their original name only: try that, or paste the IMDb link.</div>
+    <% elsif @results %>
+      <h2>Titles found</h2>
+      <table>
+        <thead><tr><th>Title</th><th>Type</th><th>Year</th><th>IMDB Rating</th><th></th></tr></thead>
+        <tbody>
+          <% @results.each do |title| %>
+            <%= render "title", title: title, hidden: @hidden.include?(title.tconst) %>
+          <% end %>
+        </tbody>
+      </table>
+      <h2>Hidden titles</h2>
+    <% end %>
+
+    <p class="results-count">
+      <%= @titles.size %> of <%= @total %> hidden titles ·
+      <%= link_to "Download all (CSV)", blacklisted_titles_path(format: :csv) %> ·
+      <%= link_to "Import a CSV", "#import" %>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th><%= sort.call("Title", "title") %></th>
+          <th><%= sort.call("Type", "type") %></th>
+          <th><%= sort.call("Year", "year") %></th>
+          <th><%= sort.call("IMDB Rating", "imdb_rating") %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @titles.each do |title| %>
+          <%= render "title", title: title, hidden: true %>
+        <% end %>
+      </tbody>
+    </table>
+
+    <h2 id="import">Import</h2>
+    <div class="filters">
+      <%= form_with url: import_blacklisted_titles_path, multipart: true, local: true do %>
+        <div class="filter-group">
+          <%= label_tag :file, "IMDb list export or blacklist backup (CSV)" %>
+          <%= file_field_tag :file, accept: ".csv,text/csv", required: true %>
+        </div>
+        <button type="submit">Import</button>
+      <% end %>
+    </div>
+    <p class="results-count">Every title in the file will be hidden. Importing never removes any from the blacklist.</p>
+  </div>
+</div>

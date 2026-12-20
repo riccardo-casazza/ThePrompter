@@ -1,0 +1,65 @@
+<script>
+  // Small screens: start with the side filters folded, or they push the list down
+  document.addEventListener("DOMContentLoaded", () => {
+    const side = document.querySelector(".filters-side");
+    if (side && matchMedia("(max-width: 900px)").matches) side.open = false;
+  });
+
+  // Saves a rating as soon as it is picked
+  document.addEventListener("change", async (event) => {
+    const picker = event.target;
+    if (!picker.matches(".rating-picker")) return;
+
+    const token = document.querySelector("meta[name=csrf-token]");
+    picker.classList.remove("saved", "failed");
+    picker.classList.add("saving");
+    picker.disabled = true;
+    let saved = false;
+    try {
+      const response = await fetch(picker.dataset.url, {
+        method: picker.value ? "PUT" : "DELETE",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": token ? token.content : "" },
+        body: picker.value ? JSON.stringify({ rating: picker.value }) : null
+      });
+      saved = response.ok;
+    } catch (error) {
+      console.error(error);
+    }
+    if (saved) {
+      picker.dataset.saved = picker.value;
+    } else {
+      picker.value = picker.dataset.saved; // show what is really stored
+    }
+    picker.disabled = false;
+    picker.classList.remove("saving");
+    picker.classList.add(saved ? "saved" : "failed");
+    picker.title = saved ? "" : "Not saved, please try again";
+  });
+
+  // Hides a title or shows it again
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest(".hide-button");
+    if (!button) return;
+
+    const hide = button.dataset.hidden !== "true";
+    const token = document.querySelector("meta[name=csrf-token]");
+    button.disabled = true;
+    button.classList.remove("failed");
+    try {
+      const response = await fetch(button.dataset.url, {
+        method: hide ? "PUT" : "DELETE",
+        headers: { "X-CSRF-Token": token ? token.content : "" }
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      button.dataset.hidden = hide;
+      button.textContent = hide ? "Unhide" : "Hide";
+      button.title = "";
+      button.closest("tr").classList.toggle("changed");
+    } catch (error) {
+      console.error(error);
+      button.classList.add("failed");
+      button.title = "Not saved, please try again";
+    }
+    button.disabled = false;
+  });
+</script>

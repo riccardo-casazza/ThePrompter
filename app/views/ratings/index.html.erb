@@ -1,0 +1,84 @@
+<% content_for :title, "My Ratings" %>
+<h1>My Ratings</h1>
+<div class="filters">
+  <%= form_with url: ratings_path, method: :get, local: true do %>
+    <div class="filter-group">
+      <%= label_tag :q, "Rate a title" %>
+      <%= text_field_tag :q, @query, placeholder: "Original title or IMDb link", size: 40, minlength: 2 %>
+    </div>
+    <button type="submit">Find</button>
+  <% end %>
+</div>
+
+<% if @results %>
+  <% if @results.any? %>
+    <table id="results">
+      <thead>
+        <tr>
+          <th><%= ratings_sort_link("Title", "title", sort_param: :results_sort, anchor: "results") %></th>
+          <th><%= ratings_sort_link("Type", "type", sort_param: :results_sort, anchor: "results") %></th>
+          <th><%= ratings_sort_link("Year", "year", sort_param: :results_sort, anchor: "results") %></th>
+          <th><%= ratings_sort_link("IMDB Rating", "imdb_rating", sort_param: :results_sort, anchor: "results") %></th>
+          <th><%= ratings_sort_link("My Rating", "my_rating", sort_param: :results_sort, anchor: "results") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @results.each do |title| %>
+          <tr>
+            <td><%= link_to title.original_title, title.imdb_url, target: "_blank" %></td>
+            <td><%= title.title_type.titleize %></td>
+            <td><%= title.start_year %></td>
+            <td><%= imdb_score(title) %></td>
+            <td><%= render "picker", tconst: title.tconst, rating: title.my_rating %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div class="info">Nothing found. Titles are stored under their original name only: try that, or paste the IMDb link.</div>
+  <% end %>
+<% end %>
+
+<h2 id="all">All ratings</h2>
+<% if params[:sort].present? %>
+  <p><%= link_to "Show most recent first", ratings_list_path(sort: nil, sort_direction: nil, page: nil, anchor: "all") %></p>
+<% else %>
+  <p class="results-count">Most recent first. Click a column to sort.</p>
+<% end %>
+<% if @ratings.any? %>
+  <p class="results-count"><%= number_with_delimiter(@offset + 1) %>–<%= number_with_delimiter(@offset + @ratings.size) %> of <%= number_with_delimiter(@total) %> ratings</p>
+<% else %>
+  <p class="results-count">No ratings yet</p>
+<% end %>
+<table>
+  <thead>
+    <tr>
+      <th><%= ratings_sort_link("Title", "title", sort_param: :sort, anchor: "all") %></th>
+      <th><%= ratings_sort_link("Year", "year", sort_param: :sort, anchor: "all") %></th>
+      <th><%= ratings_sort_link("My Rating", "my_rating", sort_param: :sort, anchor: "all") %></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @ratings.each do |rating| %>
+      <tr>
+        <td><%= link_to rating.title_basic&.original_title || rating.tconst, rating.imdb_url, target: "_blank" %></td>
+        <td><%= rating.title_basic&.start_year %></td>
+        <td><%= render "picker", tconst: rating.tconst, rating: rating.rating %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= render "pagination" if @pages > 1 %>
+
+<h2>Import and export</h2>
+<div class="filters ratings-tools">
+  <%= form_with url: import_ratings_path, multipart: true, local: true do %>
+    <div class="filter-group">
+      <%= label_tag :file, "Load an IMDb ratings export or a backup (CSV)" %>
+      <%= file_field_tag :file, accept: ".csv,text/csv", required: true %>
+    </div>
+    <button type="submit">Import</button>
+  <% end %>
+  <%= link_to "Download all my ratings (CSV)", ratings_path(format: :csv) %>
+</div>
+<p class="results-count">Importing adds and updates ratings, and never removes any. If a title is already rated, the most recent rating is kept.</p>

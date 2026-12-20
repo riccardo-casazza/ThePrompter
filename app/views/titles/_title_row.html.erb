@@ -1,18 +1,22 @@
 <tr>
-  <td><%= link_to title.original_title, "https://www.imdb.com/title/#{title.tconst}", target: "_blank" %></td>
+  <td class="title-cell">
+    <%= link_to title.original_title, "https://www.imdb.com/title/#{title.tconst}", target: "_blank" %>
+    <%= title_facts(title) %>
+  </td>
   <td><%= title.start_year %></td>
   <% if local_assigns[:show_awards] %>
-    <td><%= awards_by_tconst[title.tconst] %></td>
+    <td class="awards"><%= awards_by_tconst[title.tconst] %></td>
   <% end %>
-  <td><%= title.average_rating ? "#{title.average_rating} (#{number_with_delimiter(title.num_votes)})" : "" %></td>
-  <td><%= title.my_rating %></td>
-  <td><%= title.theater_air_date_fr %></td>
-  <td><%= title.theater_air_date_it %></td>
-  <td><%= title.home_air_date %></td>
-  <td><%= title.in_plex ? "✓" : "" %></td>
+  <td class="nowrap"><%= imdb_score(title) %></td>
+  <td><%= render "ratings/picker", tconst: title.tconst, rating: title.my_rating %></td>
+  <td><%= short_date(title.theater_air_date_fr) %></td>
+  <td><%= short_date(title.theater_air_date_it) %></td>
+  <td><%= short_date(title.home_air_date) %></td>
+  <td><% if title.in_plex %><span class="badge">Plex</span><% end %></td>
   <% if local_assigns[:show_languages] %>
-    <td><%= title.languages %></td>
+    <td class="minor"><%= title.languages %></td>
   <% end %>
-  <td><%= title.production_region %></td>
-  <td><%= preferences_by_tconst[title.tconst] %></td>
+  <td class="minor"><%= title.production_region %></td>
+  <td class="people"><%= preferences_by_tconst[title.tconst] %></td>
+  <td><%= hide_button(title.tconst) %></td>
 </tr>
