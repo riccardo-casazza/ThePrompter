@@ -16,4 +16,7 @@ Rails.application.configure do
 
   config.active_record.migration_error = :page_load
   config.active_record.verbose_query_logs = true
+
+  # Let other machines on the network reach the MCP server by any host name
+  config.host_authorization = { exclude: ->(request) { request.path == "/mcp" } }
 end
