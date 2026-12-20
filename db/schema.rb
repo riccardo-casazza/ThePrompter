@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_01_01_000011) do
+ActiveRecord::Schema[7.1].define(version: 2024_01_01_000014) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -61,6 +61,24 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_01_000011) do
     t.index ["key"], name: "index_settings_on_key", unique: true
   end
 
+  create_table "title_awards", primary_key: "tconst", id: :string, force: :cascade do |t|
+    t.boolean "oscar_best_picture", default: false, null: false
+    t.boolean "golden_globe_drama", default: false, null: false
+    t.boolean "golden_globe_musical_comedy", default: false, null: false
+    t.boolean "golden_globe_foreign", default: false, null: false
+    t.boolean "golden_globe_animated", default: false, null: false
+    t.boolean "tiff_peoples_choice", default: false, null: false
+    t.boolean "cannes_palme_dor", default: false, null: false
+    t.boolean "cannes_un_certain_regard", default: false, null: false
+    t.boolean "venice_golden_lion", default: false, null: false
+    t.boolean "venice_grand_jury", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cannes_palme_dor"], name: "index_title_awards_on_cannes_palme_dor", where: "(cannes_palme_dor = true)"
+    t.index ["oscar_best_picture"], name: "index_title_awards_on_oscar_best_picture", where: "(oscar_best_picture = true)"
+    t.index ["venice_golden_lion"], name: "index_title_awards_on_venice_golden_lion", where: "(venice_golden_lion = true)"
+  end
+
   create_table "title_basics", primary_key: "tconst", id: { type: :string, limit: 15 }, force: :cascade do |t|
     t.string "title_type", limit: 255, null: false
     t.string "original_title", limit: 512, null: false
@@ -84,7 +102,11 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_01_000011) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "tmdb_not_found", default: false, null: false
+    t.string "original_language", limit: 10
+    t.string "production_countries", limit: 100
+    t.string "production_region", limit: 30
     t.index ["home_air_date"], name: "index_title_movie_tmdb_on_home_air_date"
+    t.index ["production_region"], name: "index_title_movie_tmdb_on_production_region"
     t.index ["theater_air_date_fr"], name: "index_title_movie_tmdb_on_theater_air_date_fr"
     t.index ["theater_air_date_it"], name: "index_title_movie_tmdb_on_theater_air_date_it"
     t.index ["tmdb_not_found"], name: "index_title_movie_tmdb_on_tmdb_not_found"
@@ -121,9 +143,13 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_01_000011) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "tmdb_not_found", default: false, null: false
+    t.string "original_language", limit: 10
+    t.string "production_countries", limit: 100
+    t.string "production_region", limit: 30
     t.index ["continuing"], name: "index_title_tv_tmdb_on_continuing"
     t.index ["last_air_date"], name: "index_title_tv_tmdb_on_last_air_date"
     t.index ["next_air_date"], name: "index_title_tv_tmdb_on_next_air_date"
+    t.index ["production_region"], name: "index_title_tv_tmdb_on_production_region"
     t.index ["tmdb_not_found"], name: "index_title_tv_tmdb_on_tmdb_not_found"
   end
 

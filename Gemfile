@@ -21,11 +21,17 @@ gem "sqlite3", "~> 1.7"
 # Headless browser for scraping IMDb lists
 gem "ferrum", "~> 0.15"
 
+# MCP server exposing the data to AI assistants
+gem "mcp", "~> 1.14"
+
 # Progress bar for imports
 gem "ruby-progressbar", "~> 1.13"
 
 # Boot optimization
 gem "bootsnap", require: false
+
+# Environment variables from .env file
+gem "dotenv-rails", "~> 3.0", groups: [:development, :test]
 
 group :development, :test do
   gem "debug", platforms: %i[mri windows]
