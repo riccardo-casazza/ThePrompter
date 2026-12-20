@@ -1,0 +1,3 @@
+<%= select_tag nil, options_for_select([["–", ""]] + 10.downto(1).map { |n| [n, n] }, rating),
+    id: nil, class: "rating-picker", autocomplete: "off", "aria-label": "My rating",
+    data: { url: rating_path(tconst), saved: rating.to_s } %>

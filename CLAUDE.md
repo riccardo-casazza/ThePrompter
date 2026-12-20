@@ -87,15 +87,22 @@ The application imports data through a phased orchestration system (`ImportOrche
 **Scheduled Jobs** (via sidekiq-cron):
 - `ImportOrchestratorJob`: Runs daily at 3 AM
 - `TmdbRefreshJob`: Runs hourly to refresh TMDB metadata
+- `PersonalDataBackupJob`: Runs daily at 2 AM, saves personal ratings, favourites and blacklist to CSV files
 
 ### Service Organization
 
 Services are namespaced by data source under `app/services/`:
-- `Imdb::` - IMDb dataset downloaders and importers, plus personal data scraping (ratings, lists)
+- `Imdb::` - IMDb dataset downloaders and importers
 - `Tmdb::` - TMDB API client and metadata refreshers
 - `Plex::` - Plex library reading (supports both API and direct SQLite database access)
 
 Jobs mirror this structure under `app/jobs/`.
+
+`TitleSearch` builds the title search query shared by the web UI and the MCP server.
+
+### MCP Server
+
+`PrompterMcp::` (`app/services/prompter_mcp/`) serves an MCP server at `/mcp` using the `mcp` gem. Each tool extends `PrompterMcp::BaseTool`, implements a private `run`, and is registered in `PrompterMcp::Endpoint::TOOLS`. Tools are read-only by design: `BaseTool` runs them in a read-only PostgreSQL transaction. The endpoint is unauthenticated, for use on a trusted local network.
 
 ### Key Models
 
@@ -103,13 +110,15 @@ Jobs mirror this structure under `app/jobs/`.
 - `TitlePrincipal` - Cast/crew relationships
 - `TitleRating` - IMDb ratings and vote counts
 - `TitleMovieTmdb` / `TitleTvTmdb` - TMDB metadata
-- `MyRating` / `MyPreference` / `BlacklistedTitle` - Personal data from IMDb account
+- `MyRating` - Personal ratings, managed in the app (`RatingsController`); this is the only copy, so nothing may bulk-delete it
+- `MyPreference` - Favorite people, managed in the app (`FavoritesController`, names and IMDb IDs looked up on TMDB); also the only copy
+- `BlacklistedTitle` - Titles hidden from searches, managed in the app (`BlacklistedTitlesController`); also the only copy
 - `PlexLibraryItem` - Titles from local Plex server
 - `Setting` - Key-value store for app configuration
 
 ### External Dependencies
 
-- **IMDb**: Downloads TSV datasets from `datasets.imdbws.com`, scrapes personal data using Ferrum (headless Chrome)
+- **IMDb**: Downloads TSV datasets from `datasets.imdbws.com`
 - **TMDB**: REST API for movie/TV metadata (requires API key)
 - **Plex**: Either HTTP API (recommended) or direct SQLite database access
 
@@ -120,4 +129,4 @@ Copy `.env.example` to `.env` and configure:
 - `REDIS_URL` - Redis connection for Sidekiq
 - `TMDB_API_KEY` - Required for TMDB metadata (get one at https://www.themoviedb.org/settings/api)
 - `PLEX_URL` + `PLEX_TOKEN` or `PLEX_DB_PATH` - For Plex integration (choose one method)
-- `IMDB_USER_ID` + cookies - For personal IMDb data scraping (optional)
+- `BACKUP_DIR` - Where `PersonalDataBackupJob` saves its files (default: `storage/backups`)

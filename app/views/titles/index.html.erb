@@ -1,36 +1,38 @@
+<% content_for :title, "Titles" %>
 <h1>Titles</h1>
 
-<div class="filters">
+<div class="list-page">
   <%= form_with url: titles_path, method: :get, local: true do %>
-    <div class="filter-group">
-      <%= label_tag :title_type, "Type *" %>
-      <%= select_tag :title_type,
-          options_for_select([["Select type...", ""]] + @title_types.map { |t| [t.titleize, t] }, @title_type),
-          required: true %>
+    <div class="filters-top">
+      <div class="filter-group">
+        <%= label_tag :title_type, "Type *" %>
+        <%= select_tag :title_type,
+            options_for_select([["Select type...", ""]] + @title_types.map { |t| [t.titleize, t] }, @title_type),
+            required: true %>
+      </div>
+      <%= render "year_filters", required: true %>
+      <button type="submit">Search</button>
     </div>
 
-    <%= render "year_filters", required: true %>
-    <%= render "rating_filters" %>
-    <%= render "show_filters" %>
-    <%= render "language_filters" %>
-
-    <button type="submit">Search</button>
+    <%= render "side_filters", show_documentaries: true %>
   <% end %>
-</div>
 
-<% if @error.present? %>
-  <div class="error"><%= @error %></div>
-<% elsif @start_year.nil? && @title_type.nil? %>
-  <div class="info">
-    Select a type and year range to view titles. Maximum range is <%= TitlesController::MAX_YEAR_RANGE %> years.
+  <div class="list-results">
+    <% if @error.present? %>
+      <div class="error"><%= @error %></div>
+    <% elsif @start_year.nil? && @title_type.nil? %>
+      <div class="info">
+        Select a type and year range to view titles. Maximum range is <%= TitlesController::MAX_YEAR_RANGE %> years.
+      </div>
+    <% elsif @titles.any? %>
+      <p class="results-count">
+        Showing <%= @titles.size %> titles
+        <% if @titles.size == 500 %>(limited to 500 results)<% end %>
+      </p>
+
+      <%= render "results_table", show_languages: true %>
+    <% else %>
+      <div class="info">No titles found for the selected criteria.</div>
+    <% end %>
   </div>
-<% elsif @titles.any? %>
-  <p class="results-count">
-    Showing <%= @titles.size %> titles
-    <% if @titles.size == 500 %>(limited to 500 results)<% end %>
-  </p>
-
-  <%= render "results_table", show_languages: true %>
-<% else %>
-  <div class="info">No titles found for the selected criteria.</div>
-<% end %>
+</div>

@@ -1,38 +1,37 @@
 <div class="filter-group filter-checkboxes">
-  <div>
-    <%= label_tag :show_in_french_theaters, "Show in French Theaters" %>
-    <%= select_tag :show_in_french_theaters, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_in_french_theaters) %>
-  </div>
-  <div>
-    <%= label_tag :show_in_italian_theaters, "Show in Italian Theaters" %>
-    <%= select_tag :show_in_italian_theaters, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_in_italian_theaters) %>
-  </div>
-  <div>
-    <%= label_tag :show_at_home, "Show at Home" %>
-    <%= select_tag :show_at_home, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_at_home) %>
-  </div>
-  <div>
-    <%= label_tag :show_in_plex, "Show in Plex" %>
-    <%= select_tag :show_in_plex, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_in_plex) %>
-  </div>
-  <div>
-    <%= label_tag :show_already_watched, "Show Already Watched" %>
-    <%= select_tag :show_already_watched, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_already_watched) %>
-  </div>
-  <div>
-    <%= label_tag :show_wip, "Show WIP" %>
-    <%= select_tag :show_wip, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_wip) %>
-  </div>
-  <div>
-    <%= label_tag :show_with_preferences, "Show with Preferences" %>
-    <%= select_tag :show_with_preferences, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_with_preferences) %>
-  </div>
-  <div>
-    <%= label_tag :show_in_collection, "Show in Collection" %>
-    <%= select_tag :show_in_collection, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_in_collection) %>
-  </div>
-  <div>
-    <%= label_tag :show_documentaries, "Show Documentaries" %>
-    <%= select_tag :show_documentaries, options_for_select([["No", "no"], ["Yes", "yes"], ["Only", "only"]], @show_documentaries) %>
-  </div>
+  <fieldset class="filter-group">
+  <legend>Availability</legend>
+    <div>
+      <%= tri_state_filter :show_in_french_theaters, "In French Theaters", @show_in_french_theaters %>
+    </div>
+    <div>
+      <%= tri_state_filter :show_in_italian_theaters, "In Italian Theaters", @show_in_italian_theaters %>
+    </div>
+    <div>
+      <%= tri_state_filter :show_at_home, "At Home", @show_at_home %>
+    </div>
+    <div>
+      <%= tri_state_filter :show_in_plex, "In Plex", @show_in_plex %>
+    </div>
+    <div>
+      <%= tri_state_filter :show_in_collection, "In Plex Collections", @show_in_collection %>
+    </div>
+  </fieldset>
+  <fieldset class="filter-group">
+  <legend>Other</legend>
+    <div>
+      <%= tri_state_filter :show_already_watched, "Already Watched", @show_already_watched %>
+    </div>
+    <div>
+      <%= tri_state_filter :show_wip, "Unreleased", @show_wip %>
+    </div>
+    <div>
+      <%= tri_state_filter :show_with_preferences, "With Favourites", @show_with_preferences %>
+    </div>
+    <% if local_assigns[:show_documentaries] %>
+      <div>
+        <%= tri_state_filter :show_documentaries, "Documentaries", @show_documentaries %>
+      </div>
+    <% end %>
+  </fieldset>
 </div>

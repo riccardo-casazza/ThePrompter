@@ -18,9 +18,6 @@ gem "httparty", "~> 0.21"
 # SQLite for reading Plex database
 gem "sqlite3", "~> 1.7"
 
-# Headless browser for scraping IMDb lists
-gem "ferrum", "~> 0.15"
-
 # MCP server exposing the data to AI assistants
 gem "mcp", "~> 1.14"
 

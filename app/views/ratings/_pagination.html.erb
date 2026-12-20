@@ -1,0 +1,8 @@
+<% page_link = ->(label, page) { link_to label, ratings_list_path(page: page, anchor: "all") } %>
+<nav class="pagination" aria-label="Pages">
+  <%= @page > 1 ? page_link.call("‹ Previous", @page - 1) : tag.span("‹ Previous") %>
+  <% (1..@pages).each do |page| %>
+    <%= page == @page ? tag.strong(page, "aria-current": "page") : page_link.call(page, page) %>
+  <% end %>
+  <%= @page < @pages ? page_link.call("Next ›", @page + 1) : tag.span("Next ›") %>
+</nav>

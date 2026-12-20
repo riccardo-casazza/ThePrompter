@@ -1,22 +1,66 @@
-<h1>ThePrompter</h1>
+<section class="hero">
+  <h1>What are we watching tonight?</h1>
+  <%= form_with url: titles_path, method: :get, local: true, class: "hero-search" do %>
+    <%= hidden_field_tag :sort_by, "start_year", id: nil %>
+    <%= hidden_field_tag :sort_direction, "desc", id: nil %>
+    <%= hidden_field_tag :min_votes, 5000, id: nil %>
+    <div class="filter-group">
+      <%= label_tag :title_type, "I want a" %>
+      <%= select_tag :title_type, options_for_select([["Movie", "movie"], ["TV series", "tvSeries"], ["Mini series", "tvMiniSeries"]]) %>
+    </div>
+    <div class="filter-group">
+      <%= label_tag :start_year, "From" %>
+      <%= number_field_tag :start_year, Date.current.year - 2, min: 1900, max: Date.current.year + 5, required: true %>
+    </div>
+    <div class="filter-group">
+      <%= label_tag :end_year, "To" %>
+      <%= number_field_tag :end_year, Date.current.year, min: 1900, max: Date.current.year + 5, required: true %>
+    </div>
+    <div class="filter-group">
+      <%= label_tag :min_rating, "Rated at least" %>
+      <%= number_field_tag :min_rating, 7, min: 0, max: 10, step: 0.1 %>
+    </div>
+    <button type="submit">Show me</button>
+  <% end %>
+</section>
 
-<nav>
-  <ul>
-    <li><%= link_to "Browse Titles", titles_path %></li>
-    <li><%= link_to "Awards", awards_path %></li>
-    <li><%= link_to "Plex Delete Candidates", titles_path(
-      title_type: "movie",
-      max_rating: 6.5,
-      min_votes: 10000,
-      max_my_rating: 6.5,
-      show_in_plex: "only",
-      show_already_watched: "yes",
-      show_with_preferences: "no",
-      show_in_collection: "no",
-      show_documentaries: "no",
-      sort_by: "average_rating",
-      sort_direction: "asc"
-    ) %></li>
-    <li><%= link_to "Background Jobs", sidekiq_web_path %></li>
-  </ul>
-</nav>
+<h2>Quick picks</h2>
+<div class="cards">
+  <%= link_to titles_path(title_type: "movie", show_in_plex: "only", min_rating: 7, min_votes: 1000, sort_by: "average_rating", sort_direction: "desc"), class: "card" do %>
+    <strong>Ready on Plex</strong>
+    <span>Movies rated 7 or more that you haven't seen, out of <%= number_with_delimiter(@counts[:plex]) %> in your library</span>
+  <% end %>
+  <%= link_to titles_path(title_type: "movie", start_year: Date.current.year - 5, end_year: Date.current.year, min_votes: 5000, show_with_preferences: "only", sort_by: "average_rating", sort_direction: "desc"), class: "card" do %>
+    <strong>From people you love</strong>
+    <span>Recent movies you haven't seen with your favourite people</span>
+  <% end %>
+  <%= link_to awards_path(show_already_watched: "no"), class: "card" do %>
+    <strong>Award winners</strong>
+    <span>From the Palme d'Or to the Oscars, still unseen</span>
+  <% end %>
+</div>
+
+<h2>Your collection</h2>
+<div class="cards">
+  <%= link_to ratings_path, class: "card stat" do %><b><%= number_with_delimiter(@counts[:ratings]) %></b><span>titles rated</span><% end %>
+  <%= link_to favorites_path, class: "card stat" do %><b><%= number_with_delimiter(@counts[:favorites]) %></b><span>favourite people</span><% end %>
+  <%= link_to blacklisted_titles_path, class: "card stat" do %><b><%= number_with_delimiter(@counts[:hidden]) %></b><span>titles hidden</span><% end %>
+</div>
+
+<p class="housekeeping">
+  Housekeeping:
+  <%= link_to "Plex delete candidates", titles_path(
+    title_type: "movie",
+    max_rating: 6.5,
+    min_votes: 10000,
+    max_my_rating: 6.5,
+    show_in_plex: "only",
+    show_already_watched: "yes",
+    show_with_preferences: "no",
+    show_in_collection: "no",
+    show_documentaries: "no",
+    sort_by: "average_rating",
+    sort_direction: "asc"
+  ) %> ·
+  <%= link_to "Background jobs", sidekiq_web_path %>
+</p>

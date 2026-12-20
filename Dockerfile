@@ -6,16 +6,7 @@ RUN apt-get update -qq && \
     libpq-dev \
     curl \
     gzip \
-    # Chrome dependencies for headless browser (ferrum)
-    chromium \
-    chromium-driver \
-    libnss3 \
-    libgconf-2-4 \
-    libfontconfig1 \
     && rm -rf /var/lib/apt/lists/*
-
-# Set Chrome path for ferrum
-ENV BROWSER_PATH=/usr/bin/chromium
 
 WORKDIR /app
 

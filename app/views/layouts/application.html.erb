@@ -1,168 +1,22 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>ThePrompter</title>
+  <title><%= content_for?(:title) ? "#{yield(:title)} · ThePrompter" : "ThePrompter" %></title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#14110f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f5b83d'/><path d='M12 9l11 7-11 7z' fill='%2314110f'/></svg>">
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
-      background-color: #f5f5f5;
-      color: #333;
-    }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    h1 {
-      margin-bottom: 20px;
-      color: #222;
-    }
-    .filters {
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .filters form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      align-items: flex-end;
-    }
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .filter-group label {
-      font-size: 14px;
-      font-weight: 500;
-      color: #555;
-    }
-    .filter-group select,
-    .filter-group input {
-      padding: 8px 12px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      font-size: 14px;
-      min-width: 120px;
-    }
-    .filter-group select:focus,
-    .filter-group input:focus {
-      outline: none;
-      border-color: #007bff;
-    }
-    button[type="submit"] {
-      padding: 8px 20px;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button[type="submit"]:hover {
-      background-color: #0056b3;
-    }
-    .error {
-      background-color: #f8d7da;
-      color: #721c24;
-      padding: 12px 20px;
-      border-radius: 4px;
-      margin-bottom: 20px;
-    }
-    .info {
-      background-color: #e7f3ff;
-      color: #004085;
-      padding: 12px 20px;
-      border-radius: 4px;
-      margin-bottom: 20px;
-    }
-    table {
-      width: 100%;
-      background: #fff;
-      border-collapse: collapse;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    th, td {
-      padding: 12px 15px;
-      text-align: left;
-      border-bottom: 1px solid #eee;
-    }
-    th {
-      background-color: #f8f9fa;
-      font-weight: 600;
-      color: #333;
-    }
-    th a {
-      color: #333;
-      text-decoration: none;
-    }
-    th a:hover {
-      color: #007bff;
-    }
-    th .sort-indicator {
-      margin-left: 5px;
-      color: #007bff;
-    }
-    tr:hover {
-      background-color: #f8f9fa;
-    }
-    .results-count {
-      margin-bottom: 15px;
-      color: #666;
-      font-size: 14px;
-    }
-    fieldset.filter-group {
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      padding: 10px 15px;
-      margin: 0;
-    }
-    fieldset.filter-group legend {
-      font-size: 14px;
-      font-weight: 500;
-      color: #555;
-      padding: 0 5px;
-    }
-    .region-checkboxes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .region-checkbox {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .region-checkbox input {
-      min-width: auto;
-      margin: 0;
-    }
-    fieldset.filter-group small {
-      display: block;
-      margin-top: 8px;
-      color: #888;
-      font-size: 12px;
-    }
-  </style>
+  <%= render "layouts/styles" %>
+  <%= render "layouts/scripts" %>
 </head>
 <body>
-  <div class="container">
+  <%= render "layouts/navigation" %>
+  <main class="container">
+    <% if flash[:notice] %><div class="info" role="status"><%= flash[:notice] %></div><% end %>
+    <% if flash[:alert] %><div class="error" role="alert"><%= flash[:alert] %></div><% end %>
     <%= yield %>
-  </div>
+  </main>
 </body>
 </html>

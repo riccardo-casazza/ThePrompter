@@ -10,17 +10,18 @@
       <% if show_awards %>
         <th>Awards</th>
       <% end %>
-      <th><%= sort_link("IMDB Rating", "average_rating") %></th>
-      <th>My Rating</th>
-      <th><%= sort_link("in French Theaters", "theater_air_date_fr") %></th>
-      <th><%= sort_link("in Italian Theaters", "theater_air_date_it") %></th>
-      <th><%= sort_link("at Home", "home_air_date") %></th>
-      <th><%= sort_link("in Plex", "in_plex") %></th>
+      <th><%= sort_link("IMDb", "average_rating") %></th>
+      <th>Mine</th>
+      <th><%= sort_link("France", "theater_air_date_fr") %></th>
+      <th><%= sort_link("Italy", "theater_air_date_it") %></th>
+      <th><%= sort_link("At home", "home_air_date") %></th>
+      <th><%= sort_link("Plex", "in_plex") %></th>
       <% if show_languages %>
         <th>Languages</th>
       <% end %>
       <th>Region</th>
-      <th>My Preferences</th>
+      <th>Favourites</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>

@@ -10,6 +10,15 @@ class MyRating < ApplicationRecord
   scope :highly_rated, -> { where("rating >= ?", 8) }
   scope :low_rated, -> { where("rating <= ?", 4) }
 
+  # Sets the rating, or removes it when blank
+  def self.rate!(tconst, rating)
+    return where(tconst: tconst).delete_all if rating.blank?
+
+    record = find_or_initialize_by(tconst: tconst)
+    record.rating = rating
+    record.save!
+  end
+
   def imdb_url
     "https://www.imdb.com/title/#{tconst}"
   end
