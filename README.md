@@ -93,9 +93,6 @@ services:
       - .env.production
     environment:
       RAILS_ENV: production
-      BACKUP_DIR: /backups
-    volumes:
-      - ./backups:/backups
     restart: unless-stopped
 ```
 
@@ -183,7 +180,7 @@ Ratings are stored in ThePrompter itself. Rate titles from any list, or from the
 
 Hide titles you never want to see again with the **Hide** button of any title list, and manage them on the **My Blacklist** page.
 
-`PersonalDataBackupJob` saves your ratings, favourites and blacklist every night to `BACKUP_DIR`, keeping the last 60 files of each. Any of these files can be loaded back from the My Ratings, My Favourites and My Blacklist pages. In production, mount that directory as a volume (see above), or the backups disappear with the container.
+Each of these pages can download its list as CSV and load such a file back.
 
 ## MCP Server
 

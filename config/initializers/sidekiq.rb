@@ -4,7 +4,10 @@ Sidekiq.configure_server do |config|
   config.on(:startup) do
     schedule_file = Rails.root.join("config", "sidekiq_cron.yml")
     if File.exist?(schedule_file)
-      Sidekiq::Cron::Job.load_from_hash YAML.load_file(schedule_file)
+      schedule = YAML.load_file(schedule_file)
+      # The file is the whole schedule: drop jobs that were taken out of it
+      Sidekiq::Cron::Job.all.each { |job| job.destroy unless schedule.key?(job.name) }
+      Sidekiq::Cron::Job.load_from_hash schedule
     end
   end
 end
