@@ -3,11 +3,6 @@ import_orchestrator:
   class: "ImportOrchestratorJob"
   description: "Import IMDb data, Plex library, and consolidate TMDB mappings"
 
-personal_data_backup:
-  cron: "0 2 * * *"  # Every day at 2:00 AM
-  class: "PersonalDataBackupJob"
-  description: "Save personal ratings, favourites and blacklist to CSV files"
-
 tmdb_refresh:
   cron: "0 * * * *"  # Every hour at minute 0
   class: "TmdbRefreshJob"

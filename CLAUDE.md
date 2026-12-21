@@ -87,7 +87,6 @@ The application imports data through a phased orchestration system (`ImportOrche
 **Scheduled Jobs** (via sidekiq-cron):
 - `ImportOrchestratorJob`: Runs daily at 3 AM
 - `TmdbRefreshJob`: Runs hourly to refresh TMDB metadata
-- `PersonalDataBackupJob`: Runs daily at 2 AM, saves personal ratings, favourites and blacklist to CSV files
 
 ### Service Organization
 
@@ -129,4 +128,3 @@ Copy `.env.example` to `.env` and configure:
 - `REDIS_URL` - Redis connection for Sidekiq
 - `TMDB_API_KEY` - Required for TMDB metadata (get one at https://www.themoviedb.org/settings/api)
 - `PLEX_URL` + `PLEX_TOKEN` or `PLEX_DB_PATH` - For Plex integration (choose one method)
-- `BACKUP_DIR` - Where `PersonalDataBackupJob` saves its files (default: `storage/backups`)
